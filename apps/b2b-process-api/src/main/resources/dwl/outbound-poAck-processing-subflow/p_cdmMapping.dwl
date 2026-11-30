@@ -92,7 +92,7 @@ groupedOrders pluck ((orderItems, orderNo) -> {
                 orderItems map (item) ->
                     (
                         {
-                            lineNo: item.PO1_01_LineID,
+                            lineNo: if (orderItems[0].company_id == "MTX") item.line_seq_no else item.PO1_01_LineID,
                             qty: item.PO1_02_Qty,
                             uom: item.PO1_03_UOM,
                             unitPrice: item.PO1_04_Price,
