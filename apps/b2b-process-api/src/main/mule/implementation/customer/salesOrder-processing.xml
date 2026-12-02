@@ -1,16 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns="http://www.mulesoft.org/schema/mule/core"
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
 	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
-	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
-	<sub-flow name="inbound-salesOrder-processing-subflow" doc:id="41bbc87c-c7d9-4aca-9fb4-d14f708d99f2" >
-		<logger level="INFO" doc:name="LOG INFO : START" doc:id="01555037-44eb-4221-924a-11795ca781d0" message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	event: "START",&#10;	 message: "Starting inbound sales order processing from APM.",&#10;	flow: flow.name,&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now(),&#10;	transmissionId: vars.integration.transmissionId default "",&#10;	correlationId: vars.integration.correlationId,&#10;	sourceSystem: "APM - Anypoint Partner Manager",&#10;	targetSystem: "P21"&#10;}]' />
-		<ee:transform doc:name="var: httpOperation" doc:id="b682e8e8-6836-432a-93e7-fc718b8f91a6" >
-			<ee:message >
+	<sub-flow name="inbound-salesOrder-processing-subflow"
+		doc:id="d491b097-a551-4429-94c2-6e4d18536ae6">
+		<logger level="INFO" doc:name="LOG INFO : START"
+			doc:id="9dd8a2bf-e436-4896-a69c-18db69c6dca8"
+			message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	event: "START",&#10;	 message: "Starting inbound sales order processing from APM.",&#10;	flow: flow.name,&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now(),&#10;	transmissionId: vars.integration.transmissionId default "",&#10;	correlationId: vars.integration.correlationId,&#10;	sourceSystem: "APM - Anypoint Partner Manager",&#10;	targetSystem: "P21"&#10;}]' />
+		<ee:transform doc:name="var: httpOperation"
+			doc:id="05c42a7a-96d4-4546-b3cb-c9a804e6d317">
+			<ee:message>
 			</ee:message>
-			<ee:variables >
-				<ee:set-variable variableName="httpOperation" ><![CDATA[%dw 2.0
+			<ee:variables>
+				<ee:set-variable variableName="httpOperation"><![CDATA[%dw 2.0
 output application/json
 import toBase64 from dw::core::Binaries
 ---
@@ -27,18 +33,10 @@ import toBase64 from dw::core::Binaries
 		"transactionType": Mule::p('b2b-p21-sys-api.transactionType.salesOrder'),
 		"purpose": Mule::p('b2b-p21-sys-api.purpose.validation'),
 		"validationMode": Mule::p('b2b-p21-sys-api.validationMode.xref'),
-//		"companyId": if ( payload[0].b2bMessage.header.senderId == "ARIBAUS" ) "MTX"
-//		else if ( payload[0].b2bMessage.header.senderId == "ARIBAPUS" ) "KFT"
-//		else if ( payload[0].b2bMessage.header.senderId == "SPSAPEXWATER" ) "ACS"
-//else
-//    "TPA",
-	"companyId": if ( payload[0].b2bMessage.header.senderId == "ARIBAUS" ) "MTX"
-		else if ( payload[0].b2bMessage.header.senderId == "VISTRATEST" ) "KFT"
-		else if ( payload[0].b2bMessage.header.senderId == "SPSAPEXWATER" ) "ACS"
+		"companyId": if ( payload[0].b2bMessage.header.senderId == "ARIBAUS" ) "MTX"
 else
     "TPA",
 		"ediRefId": (payload[0].b2bMessage.header.partyInformation filter ($.qualifier == "ST"))[0].identificationCode default ""
-		
 	},
 	"uriParams": {
 	},
@@ -51,12 +49,17 @@ else
 }]]></ee:set-variable>
 			</ee:variables>
 		</ee:transform>
-		<flow-ref doc:name="Flow Reference To commom-http-request-subflow" doc:id="f11e01f4-80c4-43ad-9a86-e2112e75433d" name="common-http-request-subflow" target="ediXrefResponse" targetValue="#[payload.value]"/>
-		<ee:transform doc:name="var: isValid" doc:id="6c661087-fa57-474c-9aaf-5b1adcf497dc" >
-			<ee:message >
+		<flow-ref
+			doc:name="Flow Reference To commom-http-request-subflow"
+			doc:id="bcd1d559-c5d2-49c2-9c0e-d6bd40a2d06b"
+			name="common-http-request-subflow" target="ediXrefResponse"
+			targetValue="#[payload.value]" />
+		<ee:transform doc:name="var: isValid"
+			doc:id="2ddb0ad3-e137-4708-afd9-d9a4a418dc9c">
+			<ee:message>
 			</ee:message>
-			<ee:variables >
-				<ee:set-variable variableName="isValid" ><![CDATA[%dw 2.0
+			<ee:variables>
+				<ee:set-variable variableName="isValid"><![CDATA[%dw 2.0
 output application/json
 
 var response = vars.ediXrefResponse
@@ -74,50 +77,82 @@ var hasInvalidEdiXref = isEmpty(response)
             }
         else
             {}
-}
-]]></ee:set-variable>
+}]]></ee:set-variable>
 			</ee:variables>
 		</ee:transform>
-		<logger level="INFO" doc:name="isValid" doc:id="4540d2e6-8ba6-4a7d-98e7-32190c49cf3e" message='#[output json&#10;---&#10;{&#10;	"step" :"XRefId Validation",&#10;	"inputFileXrefId" : (payload[0].b2bMessage.header.partyInformation&#10;    filter ($.qualifier == "ST"))[0].identificationCode default "" ,&#10;    "isValid" : vars.isValid&#10;}]'/>
-		<choice doc:name="Is EDI XRef Valid?" doc:id="61b7e6df-ee78-49bc-aa9e-a5e3f4572590" >
+		<logger level="INFO" doc:name="isValid"
+			doc:id="a91a8ad7-da09-427e-aa64-d120c80b0db8"
+			message='#[output json&#10;---&#10;{&#10;	"step" :"XRefId Validation",&#10;	"inputFileXrefId" : (payload[0].b2bMessage.header.partyInformation&#10;    filter ($.qualifier == "ST"))[0].identificationCode default "" ,&#10;    "isValid" : vars.isValid&#10;}]' />
+		<choice doc:name="Is EDI XRef Valid?"
+			doc:id="e9026494-ba63-45b8-8213-be51cdd8dd96">
 			<when expression="#[vars.isValid.isValid != true]">
-				<logger level="INFO" doc:name="LOG INFO : invalid PurchaseOrder" doc:id="a71b6ad5-e657-484c-9672-ac39528c8f40" message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	message: "EDI X-Reference Validation failed. Invalid EDI Reference ID for the given Company ID. Stopping process.",&#10;	flow: flow.name,&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now(),&#10;	transmissionId: vars.integration.transmissionId default "",&#10;	correlationId: vars.integration.correlationId,&#10;	sourceSystem: "APM - Anypoint Partner Manager",&#10;	targetSystem: "P21"&#10;}]' />
-				<raise-error doc:name="CUSTOM:VALIDATION_FAILED" doc:id="f2877d26-9e61-415f-942a-07c3984ae1b3" type="CUSTOM:VALIDATION_FAILED" description="Validation Failed" />
+				<logger level="INFO"
+					doc:name="LOG INFO : invalid PurchaseOrder"
+					doc:id="96ff8252-78bc-4a64-abc9-e4d0bf4298bc"
+					message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	message: "EDI X-Reference Validation failed. Invalid EDI Reference ID for the given Company ID. Stopping process.",&#10;	flow: flow.name,&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now(),&#10;	transmissionId: vars.integration.transmissionId default "",&#10;	correlationId: vars.integration.correlationId,&#10;	sourceSystem: "APM - Anypoint Partner Manager",&#10;	targetSystem: "P21"&#10;}]' />
+				<raise-error doc:name="CUSTOM:VALIDATION_FAILED"
+					doc:id="1521ea87-6f8a-4862-afcc-3ad0efffe67c"
+					type="CUSTOM:VALIDATION_FAILED" description="Validation Failed" />
 			</when>
-			<otherwise >
-				<logger level="INFO" doc:name="LOG INFO : Valid PurchaseOrder" doc:id="35ad53a9-ad6e-4743-8839-b1a77bd38061" message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	message : "EDI X-Reference validation successful. Proceeding to duplicate PO check.",&#10;	flow: flow.name,&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now(),&#10;	transmissionId: vars.integration.transmissionId default "",&#10;	correlationId: vars.integration.correlationId,&#10;	sourceSystem: "APM - Anypoint Partner Manager",&#10;	targetSystem: "P21"&#10;}]' />
+			<otherwise>
+				<logger level="INFO"
+					doc:name="LOG INFO : Valid PurchaseOrder"
+					doc:id="6592921d-013d-469b-a4f0-e3a404c6441c"
+					message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	message : "EDI X-Reference validation successful. Proceeding to duplicate PO check.",&#10;	flow: flow.name,&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now(),&#10;	transmissionId: vars.integration.transmissionId default "",&#10;	correlationId: vars.integration.correlationId,&#10;	sourceSystem: "APM - Anypoint Partner Manager",&#10;	targetSystem: "P21"&#10;}]' />
 			</otherwise>
 		</choice>
-		<ee:transform doc:name="var: httpOperation" doc:id="33f45b6a-9d4d-414d-9b53-70d4b8e6801f" >
-			<ee:message >
+		<ee:transform doc:name="var: httpOperation"
+			doc:id="59060827-73d8-4302-9a4e-a893e292b79b">
+			<ee:message>
 			</ee:message>
-			<ee:variables >
-				<ee:set-variable resource="dwl/inbound-salesOrder-processing-subflow/v_httpOperationP21Lookup.dwl" variableName="httpOperation" />
+			<ee:variables>
+				<ee:set-variable
+					resource="dwl/inbound-salesOrder-processing-subflow/v_httpOperationP21Lookup.dwl"
+					variableName="httpOperation" />
 			</ee:variables>
 		</ee:transform>
-		<flow-ref doc:name="Flow Reference To commom-http-request-subflow" doc:id="6c7ede21-481c-4fed-97b3-2db0694bde51" name="common-http-request-subflow" target="duplicatePoResponse" targetValue="#[payload.value]"/>
-		<ee:transform doc:name="var : isValid" doc:id="5a172f1c-58e2-4c38-8ad3-d51f8e86eafe" >
-			<ee:message >
+		<flow-ref
+			doc:name="Flow Reference To commom-http-request-subflow"
+			doc:id="7a3071e1-4820-43cc-bd83-01522607c387"
+			name="common-http-request-subflow" target="duplicatePoResponse"
+			targetValue="#[payload.value]" />
+		<ee:transform doc:name="var : isValid"
+			doc:id="84b07c90-9948-4710-957e-3bdb144e51f6">
+			<ee:message>
 			</ee:message>
-			<ee:variables >
-				<ee:set-variable resource="dwl/inbound-salesOrder-processing-subflow/v_isValidDuplicatePoCheck.dwl" variableName="isValid" />
+			<ee:variables>
+				<ee:set-variable
+					resource="dwl/inbound-salesOrder-processing-subflow/v_isValidDuplicatePoCheck.dwl"
+					variableName="isValid" />
 			</ee:variables>
 		</ee:transform>
-		<logger level="INFO" doc:name="isValid" doc:id="827a77cf-6eb2-429f-aaa0-de6ea2ab2d68" message='#[output json&#10;---&#10;{&#10;	"step" :"Po duplicate Validation",&#10;    "isValid" : vars.isValid&#10;}]'/>
-		<choice doc:name="Is PO Duplicate?" doc:id="1fe107bd-2165-4afa-99bc-57c020e660ce" >
-			<when expression="#[vars.isValid.isValid != true]" >
-				<logger level="INFO" doc:name="LOG INFO : invalid PurchaseOrder" doc:id="c728d8dd-d54e-4f96-81f5-6305163fd972" message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	message : "Duplicate check failed. The incoming Purchase Order already exists in the system. Stopping process.",&#10;	flow: flow.name,&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now(),&#10;	transmissionId: vars.integration.transmissionId default "",&#10;	correlationId: vars.integration.correlationId,&#10;	sourceSystem: "APM - Anypoint Partner Manager",&#10;	targetSystem: "P21"&#10;}]'/>
-				<raise-error doc:name="CUSTOM:VALIDATION_FAILED" doc:id="e71784f5-94be-48d4-9934-32247f928906" type="CUSTOM:VALIDATION_FAILED" description="Validation Failed" />
+		<logger level="INFO" doc:name="isValid"
+			doc:id="3b9fa50a-27e5-4527-becc-d052ac064900"
+			message='#[output json&#10;---&#10;{&#10;	"step" :"Po duplicate Validation",&#10;    "isValid" : vars.isValid&#10;}]' />
+		<choice doc:name="Is PO Duplicate?"
+			doc:id="daf51b70-2f0b-4773-9507-a884a2e7581d">
+			<when expression="#[vars.isValid.isValid != true]">
+				<logger level="INFO"
+					doc:name="LOG INFO : invalid PurchaseOrder"
+					doc:id="d09d3163-e908-4b22-8d75-0f9623a03a8b"
+					message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	message : "Duplicate check failed. The incoming Purchase Order already exists in the system. Stopping process.",&#10;	flow: flow.name,&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now(),&#10;	transmissionId: vars.integration.transmissionId default "",&#10;	correlationId: vars.integration.correlationId,&#10;	sourceSystem: "APM - Anypoint Partner Manager",&#10;	targetSystem: "P21"&#10;}]' />
+				<raise-error doc:name="CUSTOM:VALIDATION_FAILED"
+					doc:id="a3c6f37a-0882-4f02-b4ce-3a0c577b9e93"
+					type="CUSTOM:VALIDATION_FAILED" description="Validation Failed" />
 			</when>
-			<otherwise >
-				<logger level="INFO" doc:name="LOG INFO : Valid PurchaseOrder" doc:id="5967ecdf-18a9-451f-a33e-67b251001caf" message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	message : "Purchase Order uniqueness validation successful. Proceeding to item and price validation.",&#10;	flow: flow.name,&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now(),&#10;	transmissionId: vars.integration.transmissionId default "",&#10;	correlationId: vars.integration.correlationId,&#10;	sourceSystem: "APM - Anypoint Partner Manager",&#10;	targetSystem: "P21"&#10;}]' />
+			<otherwise>
+				<logger level="INFO"
+					doc:name="LOG INFO : Valid PurchaseOrder"
+					doc:id="727485dc-b41a-4143-ac81-2cb142402d87"
+					message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	message : "Purchase Order uniqueness validation successful. Proceeding to item and price validation.",&#10;	flow: flow.name,&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now(),&#10;	transmissionId: vars.integration.transmissionId default "",&#10;	correlationId: vars.integration.correlationId,&#10;	sourceSystem: "APM - Anypoint Partner Manager",&#10;	targetSystem: "P21"&#10;}]' />
 			</otherwise>
 		</choice>
-		<ee:transform doc:name="var: httpOperation" doc:id="fec9f003-eccb-424e-8c90-fd28f6d3ddbd" >
-			<ee:message >
+		<ee:transform doc:name="var: httpOperation"
+			doc:id="16504910-62ab-453f-bd10-b094ef02eb01">
+			<ee:message>
 			</ee:message>
-			<ee:variables >
-				<ee:set-variable variableName="httpOperation" ><![CDATA[%dw 2.0
+			<ee:variables>
+				<ee:set-variable variableName="httpOperation"><![CDATA[%dw 2.0
 output application/json
 import toBase64 from dw::core::Binaries
 ---
@@ -136,7 +171,7 @@ import toBase64 from dw::core::Binaries
 		"validationMode": Mule::p('b2b-p21-sys-api.validationMode.customerPart'),
 		"companyId": vars.ediXrefResponse[0].company_id default "TPA",
 		"businesskey":(vars.initialPayload flatMap ((x) -> x.b2bMessage.detail.itemDetails))
-    map ((item) -> item.buyersPartNumber)
+    map ((item) -> item.buyersPartNumber default item.vendorPartNumber)
     joinBy ",",
 	},
 	"uriParams": {
@@ -150,12 +185,19 @@ import toBase64 from dw::core::Binaries
 }]]></ee:set-variable>
 			</ee:variables>
 		</ee:transform>
-		<flow-ref doc:name="Flow Reference To commom-http-request-subflow" doc:id="d0f77aaa-dae3-4974-9f53-7bcaf573cc4b" name="common-http-request-subflow" target="customerItemValidationResponse" targetValue="#[payload.value]"/>
-		<ee:transform doc:name="vars: missingCustomerItemIds" doc:id="6f38d48b-ca76-4d2c-80e6-732c8f8d0fbc" >
-			<ee:message >
+		<flow-ref
+			doc:name="Flow Reference To commom-http-request-subflow"
+			doc:id="295f4550-ce62-48bf-a13b-820c263cc14f"
+			name="common-http-request-subflow"
+			target="customerItemValidationResponse"
+			targetValue="#[payload.value]" />
+		<ee:transform doc:name="vars: missingCustomerItemIds"
+			doc:id="b4557167-33f2-448e-b1d7-a44df7feaf72">
+			<ee:message>
 			</ee:message>
-			<ee:variables >
-				<ee:set-variable variableName="missingCustomerItemIds" ><![CDATA[%dw 2.0
+			<ee:variables>
+				<ee:set-variable
+					variableName="missingCustomerItemIds"><![CDATA[%dw 2.0
 output application/json
 
 var p21ItemIds =
@@ -169,19 +211,24 @@ var payloadItemIds =
 payloadItemIds filter (itemId) -> !(p21ItemIds contains itemId)]]></ee:set-variable>
 			</ee:variables>
 		</ee:transform>
-		<choice doc:name="is customerItemValidationResponse Empty" doc:id="c36df86d-20ec-40d2-9c11-135dd86dd0b5" >
-			<when expression="#[isEmpty(vars.customerItemValidationResponse)]">
-				<ee:transform doc:name="var : customerItemValidationResponse" doc:id="fc6736a5-0266-471c-be29-9afc080f1933" >
-					<ee:message >
+		<choice doc:name="is customerItemValidationResponse Empty"
+			doc:id="a1f9dbc5-c169-4fc1-b0b4-6017dfec2853">
+			<when
+				expression="#[isEmpty(vars.customerItemValidationResponse)]">
+				<ee:transform
+					doc:name="var : customerItemValidationResponse"
+					doc:id="db4d0e4c-c9a6-4f61-b7e0-ea77aac337ed">
+					<ee:message>
 					</ee:message>
-					<ee:variables >
-						<ee:set-variable variableName="customerItemValidationResponse" ><![CDATA[%dw 2.0
+					<ee:variables>
+						<ee:set-variable
+							variableName="customerItemValidationResponse"><![CDATA[%dw 2.0
 var initialPayload = payload
 output application/json  
 ---
 initialPayload flatMap (order) -> order.b2bMessage.detail.itemDetails map (item) -> {
-    "our_item_id": item.buyersPartNumber,
-    "their_item_id": item.buyersPartNumber,
+    "our_item_id": item.buyersPartNumber default item.vendorPartNumber,
+    "their_item_id": item.buyersPartNumber default item.vendorPartNumber,
     "lineNo" : item.lineNo,
     "company_id": vars.ediXrefResponse.company_id[0],
     "customer_id": vars.ediXrefResponse.customer_id[0],
@@ -190,133 +237,183 @@ initialPayload flatMap (order) -> order.b2bMessage.detail.itemDetails map (item)
    }]]></ee:set-variable>
 					</ee:variables>
 				</ee:transform>
-				<ee:transform doc:name="var : httpOperation" doc:id="40fd0588-da3f-405d-99d9-435142c5a254" >
-					<ee:message >
+				<ee:transform doc:name="var : httpOperation"
+					doc:id="d3cb3a0f-04f0-479a-b016-61fce5a730e5">
+					<ee:message>
 					</ee:message>
-					<ee:variables >
-						<ee:set-variable variableName="httpOperation" ><![CDATA[%dw 2.0
+					<ee:variables>
+						<ee:set-variable variableName="httpOperation"><![CDATA[%dw 2.0
 output application/json
-import toBase64 from dw::core::Binaries
+
 var inputPayload = vars.initialPayload[0].b2bMessage
-var customerItemData = vars.customerItemValidationResponse
+var customerItemData = vars.customerItemValidationResponse default []
 var header = inputPayload.header
-var orderLines = inputPayload.detail.itemDetails
+var orderLines = inputPayload.detail.itemDetails default []
 var salesOrderLookUpData = vars.ediXrefResponse[0]
-var itemData= vars.initialPayload flatMap (order) ->
-    order.b2bMessage.detail.itemDetails map (item) -> {
+
+var itemData = vars.initialPayload flatMap ((order) ->
+    (order.b2bMessage.detail.itemDetails default []) map ((item) -> {
         lineNumber: item.lineNo,
         itemId: item.buyersPartNumber,
-        Qty: item.quantityOrdered,
-        Price: item.unitPrice,
-        Cost: item.quantityOrdered * item.unitPrice
-    }
+        Qty: item.quantityOrdered default 0,
+        Price: item.unitPrice default 0,
+        Cost: (item.quantityOrdered default 0) * (item.unitPrice default 0)
+    })
+)
+
+// Header validation note
+var validationData = vars.isValid default {}
+var hasHeaderErrors = validationData.validationSummary.overallStatus == "FAILED"
+var headerLevelNote = validationData.notesPreparation.headerLevelNote default ""
+var headerMessage =
+    if ( !hasHeaderErrors ) "Purchase Order validation completed successfully. No mismatches found."
+    else if ( isEmpty(headerLevelNote) ) "Header validation failed."
+    else headerLevelNote
+
+// Buyer Contact from Bill-To party
+var billToParty = (header.partyInformation default []) filter ((p) -> p.qualifier == "BT" and !isEmpty(p.name))
+var buyerContactName = billToParty[0].name
 ---
 {
-	"method": Mule::p('b2b-p21-sys-api.transaction.method'),
-	"host": Mule::p('b2b-p21-sys-api.host'),
-	"port": Mule::p('b2b-p21-sys-api.port'),
-	"basePath": Mule::p('b2b-p21-sys-api.basePath'),
-	"path": Mule::p('b2b-p21-sys-api.transaction.path'),
-	"headers": {
-		"x-correlation-id": vars.integration.correlationId
-	},
-	"queryParams": {
-		"transactionType": Mule::p('b2b-p21-sys-api.transactionType.salesOrder'),
-		"processingMode": Mule::p('b2b-p21-sys-api.processingMode.direct'),
-		"checkType": Mule::p('b2b-p21-sys-api.checkType.default')
-	},
-	"uriParams": {
-	},
-	"untilsuccessful": {
-		"maxRetries": Mule::p('b2b-p21-sys-api.transaction.untilsuccessful.maxRetries'),
-		"interval": Mule::p('b2b-p21-sys-api.transaction.untilsuccessful.interval')
-	},
-	"body": {
-		UseCodeValues: true,
-		IgnoreDisabled: true,
-		Transactions: [{
-			Status: "New",
-			DataElements: [{
-				Order: {
-					CustomerId: salesOrderLookUpData.customer_id,
-					CompanyId: salesOrderLookUpData.company_id,
-					LocationId: salesOrderLookUpData.preferred_location_id,
-					ShipToId: salesOrderLookUpData.ship_to_id,
-					PoNo: header.poNumber,
-					ContactId: salesOrderLookUpData.edi_default_contact_id default "",
-					Taker: salesOrderLookUpData.edi_default_taker default "MULESOFTINT",
-					Quote: "N",
-					Approved: false,
-					Notes: {
-						OrderNote: {
-							Topic: "HEADER LEVEL VALIDATION",
-							Note: "",
-							NotepadClassId: "ITEMS",
-							Mandatory: true
-						}
-					},
-					Lines: {
-						OrderLine: customerItemData map ((detail, index) ->{
-							Notes: {
-								OrderLineNote: {
-									Topic: "EDI_LINE",
-									Note: "Item missing | " ++ (detail.their_item_id as String ) ++ "|Cost: \$" ++ itemData[index].Cost ++ "|Qty: " ++ itemData[index].Qty,
-									NotepadClassId: "",
-									Mandatory: "y",
-								}
-							},
-							LineNo: detail.lineNo,
-							ItemId: "EDI DEFAULT ITEM",
-							ItemDesc: (detail.descriptions[0].description default "") ++ " " ++ (detail.manufacturersPartNumber default ""),
-							ExtendedDesc: detail.descriptions[0].description default "",
-							UnitQuantity: detail.quantityOrdered,
-							UnitOfMeasure: detail.UOM,
-							UnitPrice: "0",
-							QtyOrdered: "0",
-							ExtendedPrice: "0",
-							SourceLocId: salesOrderLookUpData.preferred_location_id default ""
-						})
-					}
-				}
-			}]
-		}]
-	}
+    "method": Mule::p('b2b-p21-sys-api.transaction.method'),
+    "host": Mule::p('b2b-p21-sys-api.host'),
+    "port": Mule::p('b2b-p21-sys-api.port'),
+    "basePath": Mule::p('b2b-p21-sys-api.basePath'),
+    "path": Mule::p('b2b-p21-sys-api.transaction.path'),
+    "headers": {
+        "x-correlation-id": vars.integration.correlationId
+    },
+    "queryParams": {
+        "transactionType": Mule::p('b2b-p21-sys-api.transactionType.salesOrder'),
+        "processingMode": Mule::p('b2b-p21-sys-api.processingMode.direct'),
+        "checkType": Mule::p('b2b-p21-sys-api.checkType.default')
+    },
+    "uriParams": {},
+    "untilsuccessful": {
+        "maxRetries": Mule::p('b2b-p21-sys-api.transaction.untilsuccessful.maxRetries'),
+        "interval": Mule::p('b2b-p21-sys-api.transaction.untilsuccessful.interval')
+    },
+    "body": {
+        UseCodeValues: true,
+        IgnoreDisabled: true,
+        Transactions: [{
+            Status: "New",
+            DataElements: [{
+                Order: {
+                    CustomerId: salesOrderLookUpData.customer_id,
+                    CompanyId: salesOrderLookUpData.company_id,
+                    LocationId: salesOrderLookUpData.preferred_location_id,
+                    ShipToId: salesOrderLookUpData.ship_to_id,
+                    PoNo: header.poNumber,
+                    ContactId: salesOrderLookUpData.edi_default_contact_id default "",
+                    Taker: salesOrderLookUpData.edi_default_taker default "MULESOFTINT",
+                    Quote: "N",
+                    Approved: false,
+                    Notes: {
+                        OrderNote: [
+                            {
+                                Topic: if ( hasHeaderErrors ) "HEADER LEVEL VALIDATION" else "PO VALIDATION SUCCESS",
+                                Note: headerMessage,
+                                NotepadClassId: "ITEMS",
+                                Mandatory: hasHeaderErrors
+                            },
+                            ({
+                                Topic: "Buyer Contact",
+                                Note: buyerContactName
+                            }) if ( buyerContactName != null )
+                        ]
+                    },
+                    Lines: {
+                        OrderLine: customerItemData map ((detail, index) -> do {
+                            var po = orderLines[index]
+                            var line = itemData[index]
+                            ---
+                            {
+                                Notes: {
+                                    OrderLineNote: {
+                                        Topic: "EDI_LINE",
+                                        Note: "Item missing | " ++ ((detail.their_item_id default "") as String)
+                                            ++ "|Cost: \$" ++ ((line.Cost default 0) as String)
+                                            ++ "|Qty: " ++ ((line.Qty default 0) as String),
+                                        NotepadClassId: "",
+                                        Mandatory: "y"
+                                    }
+                                },
+                                LineNo: po.lineNo default detail.lineNo,
+                                ItemId: "EDI DEFAULT ITEM",
+                                ItemDesc: trim((po.descriptions[0].description default "") ++ " " ++ (po.manufacturersPartNumber default "")),
+                                ExtendedDesc: po.descriptions[0].description default "",
+                                UnitQuantity: (po.quantityOrdered default 0) as String,
+                                UnitOfMeasure: po.unitOfMeasurementCode default detail.UOM,
+                                UnitPrice: "0",
+                                QtyOrdered: "0",
+                                ExtendedPrice: "0",
+                                SourceLocId: (salesOrderLookUpData.preferred_location_id default "") as String
+                            }
+                        })
+                    }
+                }
+            }]
+        }]
+    }
 }]]></ee:set-variable>
 					</ee:variables>
 				</ee:transform>
 			</when>
-			<otherwise >
-				<logger level="INFO" doc:name="LOG INFO : customer Item Validation" doc:id="4d1c66ca-6b99-4f3a-bfd7-499eff11864d" message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	message: "Customer item id found for all or some buyer part number",&#10;	flow: flow.name,&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now(),&#10;	transmissionId: vars.integration.transmissionId default "",&#10;	correlationId: vars.integration.correlationId,&#10;	sourceSystem: "APM - Anypoint Partner Manager",&#10;	targetSystem: "P21",&#10;	&#10;}]' />
-				<ee:transform doc:name="var: httpOperation" doc:id="eb9a9296-3190-4e32-8530-539c5e8d8a95">
-			<ee:message>
-			</ee:message>
-			<ee:variables>
-				<ee:set-variable resource="dwl/inbound-salesOrder-processing-subflow/v_httpOperationPriceCheck.dwl" variableName="httpOperation" />
-			</ee:variables>
-		</ee:transform>
-				<flow-ref doc:name="Flow Reference To commom-http-request-subflow" doc:id="f21ee75d-27c7-43a1-a9f6-c5f4dd625a21" name="common-http-request-subflow" target="salesPricing" />
-				<ee:transform doc:name="var: isValid" doc:id="970a9d99-9e2c-4ccd-923c-ccf46a736cad">
-			<ee:message>
-			</ee:message>
-			<ee:variables>
-				<ee:set-variable resource="dwl/inbound-salesOrder-processing-subflow/v_isValidPriceValidation.dwl" variableName="isValid" />
-			</ee:variables>
-		</ee:transform>
-				<logger level="INFO" doc:name="LOG INFO : PurchaseOrder Price Validation" doc:id="cbdcaed5-583f-4d4a-adbb-c662ec68c69c" message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	flow: flow.name,&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now(),&#10;	transmissionId: vars.integration.transmissionId default "",&#10;	correlationId: vars.integration.correlationId,&#10;	sourceSystem: "APM - Anypoint Partner Manager",&#10;	targetSystem: "P21",&#10;	overallStatus: vars.isValid.validationSummary.overallStatus default null,&#10;	totalLines: vars.isValid.validationSummary.totalLines default null,&#10;	failedLines: vars.isValid.validationSummary.failedLines default null,&#10;	successfulLines: vars.isValid.validationSummary.successfulLines default null,&#10;}]' />
-				<ee:transform doc:name="var: httpOperation" doc:id="24670e5c-892a-46c2-8ed7-2a2646b8efde">
-			<ee:message />
-			<ee:variables>
-				<ee:set-variable resource="dwl/inbound-salesOrder-processing-subflow/v_httpOperationSalesOrder.dwl" variableName="httpOperation" />
-			</ee:variables>
-		</ee:transform>
+			<otherwise>
+				<logger level="INFO"
+					doc:name="LOG INFO : customer Item Validation"
+					doc:id="3ccf9060-77e1-4cd5-b832-202991999f6d"
+					message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	message: "Customer item id found for all or some buyer part number",&#10;	flow: flow.name,&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now(),&#10;	transmissionId: vars.integration.transmissionId default "",&#10;	correlationId: vars.integration.correlationId,&#10;	sourceSystem: "APM - Anypoint Partner Manager",&#10;	targetSystem: "P21",&#10;	&#10;}]' />
+				<ee:transform doc:name="var: httpOperation"
+					doc:id="a885d89e-b289-4367-af76-f36730cafc6e">
+					<ee:message>
+					</ee:message>
+					<ee:variables>
+						<ee:set-variable
+							resource="dwl/inbound-salesOrder-processing-subflow/v_httpOperationPriceCheck.dwl"
+							variableName="httpOperation" />
+					</ee:variables>
+				</ee:transform>
+				<flow-ref
+					doc:name="Flow Reference To commom-http-request-subflow"
+					doc:id="c0f4910b-3dec-4c76-91de-a32634d53fa0"
+					name="common-http-request-subflow" target="salesPricing" />
+				<ee:transform doc:name="var: isValid"
+					doc:id="c13bd995-ca56-4368-93d3-7d546f7c6790">
+					<ee:message>
+					</ee:message>
+					<ee:variables>
+						<ee:set-variable
+							resource="dwl/inbound-salesOrder-processing-subflow/v_isValidPriceValidation.dwl"
+							variableName="isValid" />
+					</ee:variables>
+				</ee:transform>
+				<logger level="INFO"
+					doc:name="LOG INFO : PurchaseOrder Price Validation"
+					doc:id="f0446b99-47ec-4a22-9326-99ea1bad748f"
+					message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	flow: flow.name,&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now(),&#10;	transmissionId: vars.integration.transmissionId default "",&#10;	correlationId: vars.integration.correlationId,&#10;	sourceSystem: "APM - Anypoint Partner Manager",&#10;	targetSystem: "P21",&#10;	overallStatus: vars.isValid.validationSummary.overallStatus default null,&#10;	totalLines: vars.isValid.validationSummary.totalLines default null,&#10;	failedLines: vars.isValid.validationSummary.failedLines default null,&#10;	successfulLines: vars.isValid.validationSummary.successfulLines default null,&#10;}]' />
+				<ee:transform doc:name="var: httpOperation"
+					doc:id="9b40e52f-bfcb-4295-8ab3-2b986832e349">
+					<ee:message />
+					<ee:variables>
+						<ee:set-variable
+							resource="dwl/inbound-salesOrder-processing-subflow/v_httpOperationSalesOrder.dwl"
+							variableName="httpOperation" />
+					</ee:variables>
+				</ee:transform>
 			</otherwise>
 		</choice>
-		<flow-ref doc:name="Flow Reference To commom-http-request-subflow" doc:id="5a90d143-a74e-40b4-ab5d-db30a3238ccb" name="common-http-request-subflow"/>
-		<ee:transform doc:name="var : vendorName" doc:id="d9c9590f-8c40-4348-9746-a3a185f0fc64" >
-			<ee:message >
+		<flow-ref
+			doc:name="Flow Reference To commom-http-request-subflow"
+			doc:id="c7d75f4d-365c-490d-917a-6b9892113825"
+			name="common-http-request-subflow" />
+		<ee:transform doc:name="var : vendorName"
+			doc:id="cb4b3fee-c59f-4580-a07e-d89cfed4af5b">
+			<ee:message>
 			</ee:message>
-			<ee:variables >
-				<ee:set-variable variableName="vendorName" ><![CDATA[%dw 2.0
+			<ee:variables>
+				<ee:set-variable variableName="vendorName"><![CDATA[%dw 2.0
 output application/json
 ---
 [(p('partner.inbound.' ++ (vars.initialPayload[0].b2bMessage.header.senderId default "" as String)))]
@@ -324,29 +421,44 @@ output application/json
     default []]]></ee:set-variable>
 			</ee:variables>
 		</ee:transform>
-		<choice doc:name="PO details Mismatch" doc:id="3de6e3a6-8ebb-4e16-9a6a-04e39729f3cd" >
-			<when expression='#[vars.isValid.validationSummary.overallStatus == "FAILED"]'>
-				<ee:transform doc:name="Preparing Email Template, var : subject" doc:id="1e2ca3c5-c4a2-4618-bd29-dfd5112a9966">
+		<choice doc:name="PO details Mismatch"
+			doc:id="5a9eb55c-c7d7-4b85-aa83-c64043870802">
+			<when
+				expression='#[vars.isValid.validationSummary.overallStatus == "FAILED"]'>
+				<ee:transform
+					doc:name="Preparing Email Template, var : subject"
+					doc:id="9911241d-7c8d-48a5-95f4-a7e74669e0eb">
 					<ee:message>
-						<ee:set-payload resource="dwl/inbound-salesOrder-processing-subflow/p_mismatchEmailBody.dwl" />
+						<ee:set-payload
+							resource="dwl/inbound-salesOrder-processing-subflow/p_mismatchEmailBody.dwl" />
 					</ee:message>
-					<ee:variables >
-						<ee:set-variable resource="dwl/inbound-salesOrder-processing-subflow/v_subjectMismatchEmail.dwl" variableName="subject" />
+					<ee:variables>
+						<ee:set-variable
+							resource="dwl/inbound-salesOrder-processing-subflow/v_subjectMismatchEmail.dwl"
+							variableName="subject" />
 					</ee:variables>
 				</ee:transform>
-				<async doc:name="Async" doc:id="16be9983-e5a5-4c7f-99b0-a1042ddd1152" >
-					<flow-ref doc:name="Flow Reference To send-email-subflow" doc:id="180d4597-2c63-41f6-b4e0-0a9b61bc7b35" name="send-email-subflow" />
+				<async doc:name="Async"
+					doc:id="033617ba-35f4-461f-8a9f-f116dd5f8f46">
+					<flow-ref doc:name="Flow Reference To send-email-subflow"
+						doc:id="18e9990e-a5c3-49ca-b0e2-ceb5da2b7194"
+						name="send-email-subflow" />
 				</async>
 			</when>
 			<otherwise>
-				<logger level="INFO" doc:name="LOG INFO :  Price Match Sccucess" doc:id="2efd245d-291e-4f13-9011-d52b0fee8308" message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	event: "PRICE_MATCH_SUCCESS",&#10;	flow: flow.name,&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now(),&#10;	transmissionId: vars.integration.transmissionId default "",&#10;	correlationId: vars.integration.correlationId,&#10;	sourceSystem: "APM - Anypoint Partner Manager",&#10;	targetSystem: "P21"&#10;}]'/>
+				<logger level="INFO"
+					doc:name="LOG INFO :  Price Match Sccucess"
+					doc:id="9e7ef9ba-8c89-4751-a00e-556093e1e6c4"
+					message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	event: "PRICE_MATCH_SUCCESS",&#10;	flow: flow.name,&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now(),&#10;	transmissionId: vars.integration.transmissionId default "",&#10;	correlationId: vars.integration.correlationId,&#10;	sourceSystem: "APM - Anypoint Partner Manager",&#10;	targetSystem: "P21"&#10;}]' />
 			</otherwise>
 		</choice>
-		<choice doc:name="Check for missingCustomerItemIds" doc:id="e5b2e41b-656c-47c2-9d08-9353bb51814f">
+		<choice doc:name="Check for missingCustomerItemIds"
+			doc:id="166e26b4-1204-42b2-afdf-080d5b9dd84c">
 			<when expression="#[!isEmpty(vars.missingCustomerItemIds)]">
-				<ee:transform doc:name="Prepare Warning Email Payload" doc:id="6dd3e410-dbb7-49ae-abea-59927057f0f9" >
-					<ee:message >
-						<ee:set-payload ><![CDATA[%dw 2.0
+				<ee:transform doc:name="Prepare Warning Email Payload"
+					doc:id="8a20e3bb-40ca-4361-8a28-767d88a1bb85">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
 output text/plain
  
 fun safe(v, d = "N/A") =
@@ -470,8 +582,8 @@ var template =
 ---
 template replace /\$\{(\w+)\}/ with ((m) -> (data[m[1]] as String) default "")]]></ee:set-payload>
 					</ee:message>
-					<ee:variables >
-						<ee:set-variable variableName="subject" ><![CDATA[%dw 2.0
+					<ee:variables>
+						<ee:set-variable variableName="subject"><![CDATA[%dw 2.0
 output application/json
  
 var env = upper(p("mule.env"))
@@ -492,17 +604,25 @@ filter ($ != null and $ != "")
 joinBy " | "]]></ee:set-variable>
 					</ee:variables>
 				</ee:transform>
-				<flow-ref doc:name="Flow Reference To send-email-subflow" doc:id="d5678af4-699c-4eec-946f-9d11aba675e5" name="send-email-subflow" />
+				<flow-ref doc:name="Flow Reference To send-email-subflow"
+					doc:id="b63739a2-3c45-465b-9c3a-13b64270fb54"
+					name="send-email-subflow" />
 			</when>
-			<otherwise >
-				<logger level="INFO" doc:name="LOG INFO :  No Missing Customer Item Ids " doc:id="1161e1a3-e02d-4a83-b13c-ec26a4e0adc7" message='#[{&#10;	flow: flow.name,&#10;	Message: "No Missing Customer Item Ids",&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now()&#10;	&#10;}]'/>
+			<otherwise>
+				<logger level="INFO"
+					doc:name="LOG INFO :  No Missing Customer Item Ids "
+					doc:id="d1090545-b2a3-477b-910c-0bc475000b8a"
+					message='#[{&#10;	flow: flow.name,&#10;	Message: "No Missing Customer Item Ids",&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now()&#10;	&#10;}]' />
 			</otherwise>
 		</choice>
-		<flow-ref doc:name="Flow Reference To get-email-view-subflow" doc:id="11a409d1-2084-4838-8a29-80c44df57127" name="get-email-view-subflow" target="emailView" />
-		<ee:transform doc:name="var : sendSuccessMail" doc:id="3a5d5fe8-c90a-4ae1-89fa-d3c48ba3ed98" >
+		<flow-ref doc:name="Flow Reference To get-email-view-subflow"
+			doc:id="6db52777-7244-434e-97a5-ca700a15bede"
+			name="get-email-view-subflow" target="emailView" />
+		<ee:transform doc:name="var : sendSuccessMail"
+			doc:id="e99476a6-59d2-4e76-abdf-820ae920946e">
 			<ee:message />
-			<ee:variables >
-				<ee:set-variable variableName="sendSuccessMail" ><![CDATA[%dw 2.0
+			<ee:variables>
+				<ee:set-variable variableName="sendSuccessMail"><![CDATA[%dw 2.0
 
 output application/json
 
@@ -521,11 +641,14 @@ viewRecords."email_to_biz" contains "Y"
 ]]></ee:set-variable>
 			</ee:variables>
 		</ee:transform>
-		<choice doc:name="Choice" doc:id="7ff3aea3-9fd7-4be6-8135-33c6ba632c5a" >
-			<when expression="#[vars.sendSuccessMail == true]" >
-				<ee:transform doc:name="Prepare Success Email Payload, var : subject" doc:id="9026a86e-d264-470c-917c-c2d09b5fa998" >
-					<ee:message >
-						<ee:set-payload ><![CDATA[%dw 2.0
+		<choice doc:name="Choice"
+			doc:id="70739c81-ce00-488e-b545-c886012ed052">
+			<when expression="#[vars.sendSuccessMail == true]">
+				<ee:transform
+					doc:name="Prepare Success Email Payload, var : subject"
+					doc:id="c1f5f399-aac2-4630-bf4b-0c238883fb1c">
+					<ee:message>
+						<ee:set-payload><![CDATA[%dw 2.0
 output text/plain
  
 fun safe(v, d = "N/A") =
@@ -629,8 +752,8 @@ var template =
 ---
 template replace /\$\{(\w+)\}/ with ((m) -> (data[m[1]] as String) default "")]]></ee:set-payload>
 					</ee:message>
-					<ee:variables >
-						<ee:set-variable variableName="subject" ><![CDATA[%dw 2.0
+					<ee:variables>
+						<ee:set-variable variableName="subject"><![CDATA[%dw 2.0
 output text/plain
  
 var env = upper(p("mule.env") default "DEV")
@@ -661,9 +784,13 @@ filter ($ != null and $ != "")
 joinBy " | "]]></ee:set-variable>
 					</ee:variables>
 				</ee:transform>
-				<flow-ref doc:name="Flow Reference to send-email-subflow" doc:id="b24b7e3a-45fd-4166-a038-17c7ba0ec031" name="send-email-subflow" />
+				<flow-ref doc:name="Flow Reference to send-email-subflow"
+					doc:id="d02cbc87-8bf2-4a73-9c59-816a95a3c7f6"
+					name="send-email-subflow" />
 			</when>
 		</choice>
-		<logger level="INFO" doc:name="LOG INFO : END" doc:id="b2d7df61-f9f8-47df-a129-6ac9f69f049a" message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	event: "END",&#10;	flow: flow.name,&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now(),&#10;	transmissionId: vars.integration.transmissionId default "",&#10;	correlationId: vars.integration.correlationId,&#10;	sourceSystem: "APM - Anypoint Partner Manager",&#10;	targetSystem: "P21"&#10;}]' />
+		<logger level="INFO" doc:name="LOG INFO : END"
+			doc:id="c150ee68-61fe-4e1b-b899-c07701890510"
+			message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	event: "END",&#10;	flow: flow.name,&#10;	application: app.name,&#10;	environment: Mule::p("mule.env"),&#10;	timestamp: now(),&#10;	transmissionId: vars.integration.transmissionId default "",&#10;	correlationId: vars.integration.correlationId,&#10;	sourceSystem: "APM - Anypoint Partner Manager",&#10;	targetSystem: "P21"&#10;}]' />
 	</sub-flow>
 </mule>
