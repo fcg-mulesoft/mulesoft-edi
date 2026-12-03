@@ -132,7 +132,9 @@
                       "SF",
                       "ST",
                       "BY",
-                      "BT"
+                      "BT",
+                      "OB",
+                      "SU"
                     ]
                   },
                   "name": {
@@ -309,7 +311,8 @@
                           "enum": [
                             "IA",
                             "IC",
-                            "IR"
+                            "IR",
+                            "IP"
                           ]
                         },
                         "quantity": {
