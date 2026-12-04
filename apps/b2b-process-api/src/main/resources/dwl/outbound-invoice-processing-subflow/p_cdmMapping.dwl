@@ -188,6 +188,7 @@ invoiceItems pluck ((items, invoiceNo) -> {
 		detail: {
 			lineItems: items map (item) -> {
 				lineNo: item.IT101_LineID default "",
+				lineNoPadded : item.PO1_01_LineID_Padded default "",
 				qtyInvoiced: item.IT102_Qty default 0,
 				uom: item.IT103_UOM default "",
 				unitPrice: item.IT104_Price default 0,
