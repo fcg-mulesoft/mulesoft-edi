@@ -34,6 +34,8 @@ import toBase64 from dw::core::Binaries
 		"purpose": Mule::p('b2b-p21-sys-api.purpose.validation'),
 		"validationMode": Mule::p('b2b-p21-sys-api.validationMode.xref'),
 		"companyId": if ( payload[0].b2bMessage.header.senderId == "ARIBAUS" ) "MTX"
+		else if ( payload[0].b2bMessage.header.senderId == "ARIBAPUS" ) "KFT"
+		else if ( payload[0].b2bMessage.header.senderId == "SPSAPEXWATER" ) "ACS"
 else
     "TPA",
 		"ediRefId": (payload[0].b2bMessage.header.partyInformation filter ($.qualifier == "ST"))[0].identificationCode default ""
