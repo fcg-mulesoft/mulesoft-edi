@@ -6,7 +6,9 @@
 http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
 	<sub-flow name="get-healthcheck-subflow" doc:id="c39254b0-f3ce-4e5b-8a93-5cd19495102e" >
 			<logger level="DEBUG" doc:name="LOG INFO : START" doc:id="cf94e4ed-2b83-4bc4-9fb5-98e0c60bcbb3" message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	"Message": "Start: " ++ (flow.name),&#10;    "correlationId": correlationId&#10;}]' />
-		<ee:transform doc:name="Health Check Response Payload">
+		<logger level="DEBUG" doc:name="LOG INFO : START" doc:id="cf94e4ed-2b83-4bc4-9fb5-98e0c60bcbb3" message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	"Message": "Start: " ++ (flow.name),&#10;    "correlationId": correlationId&#10;}]' />
+	
+				<ee:transform doc:name="Health Check Response Payload">
             <ee:message>
                 <ee:set-payload><![CDATA[%dw 2.0
 output application/json
