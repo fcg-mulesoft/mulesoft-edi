@@ -102,127 +102,294 @@ var modifiedTime = vars.shipmentTimestamp
 		<ee:transform doc:name="View to CDM transformation" doc:id="bf579432-3fdb-4099-8eff-239110c0e1bf" >
 			<ee:message >
 				<ee:set-payload ><![CDATA[%dw 2.0
-output application/json
-var filteredRecords =
-    (vars.shipmentData.value default [])
-        filter ((item) ->
-            (item.date_last_modified as DateTime) >= vars.httpOperation.queryParams.lastModified
-        )
 
+output application/json
+ 
+fun normalizeTime(t) = do {
+
+    var s = trim((t default "") as String)
+
+    ---
+
+    if (isEmpty(s))
+
+        "0000"
+
+    else if (s contains ":")
+
+        do {
+
+            var parts = s splitBy ":"
+
+            ---
+
+            ((parts[0] default "0") as Number as String {format: "00"})
+
+            ++ ((parts[1] default "0") as Number as String {format: "00"})
+
+        }
+
+    else if (sizeOf(s) == 3)
+
+        "0" ++ s
+
+    else
+
+        (s ++ "0000")[0 to 3]
+
+}
+ 
+var filteredRecords =
+
+    (vars.shipmentData.value default [])
+
+        filter ((item) ->
+
+            (item.date_last_modified as DateTime) >= vars.httpOperation.queryParams.lastModified
+
+        )
+ 
 var groupedPayload =
+
     filteredRecords groupBy $.pick_ticket_no
  
 ---
+
 groupedPayload pluck ((records, pickTicketNo) -> {
+
     b2bMessage: {
+
         header: {
+
             purposeCode: records[0].BSN01_Purpose,
+
             shipDate: records[0].BSN03_Date,
-            shipTime:
-                do {
-                    var time = records[0].BSN04_Time default "00:00"
-                    ---
-                    (time as LocalTime {format: "H:m"}) as String {format: "HHmm"}
-                },
- 
+
+            hierarchicalStructureCode: records[0].BSN05_HierarchicalStructureCode,
+
+            transactionTypeCode: records[0].BSN06_TransactionTypeCode,
+
+            shipTime: normalizeTime(records[0].BSN04_Time),
+
             shipNoticeNumber: records[0].BSN02_ShipNoticeNo,
-            receiverId: if(Mule::p('mule.env')!= "prod") (((records[0].TP_edi_isa05_id default "") as String) ++ "T") else ((records[0].TP_edi_isa05_id default "") as String),
-            senderId: Mule::p('fcg.edi_id') ,
+
+            receiverId: if(Mule::p('mule.env') != "prod") (((records[0].TP_edi_isa05_id default "") as String) ++ "T") else ((records[0].TP_edi_isa05_id default "") as String),
+
+            senderId: Mule::p('fcg.edi_id'),
+
             fcgOrderNo: records[0].order_no,
+
             shippedDateQualifier: records[0].DTM01_ShippedDateQual,
+
             shippedDate: records[0].DTM02_ShippedDate,
- 
-            estimatedDeliveryDateQualifier: records[0].DTM01_EstDeliveryDateQual,
-            estimatedDeliveryDate: records[0].DTM02_EstDeliveryDate
+
+            estimatedDeliveryDateQualifier: records[0].DTM01_DeliveryDateQual,
+
+            estimatedDeliveryDate: records[0].DTM02_EstDeliveryDate,
+
+            manifestDateQualifier: records[0].DTM01_ManifestDateQual,
+
+            manifestDate: records[0].DTM02_ManifestDate,
+
+            orderDateQualifier: records[0].DTM01_OrderDateQual,
+
+            orderDate: records[0].DTM02_OrderDate
+
         },
- 
+
         detail: {
+
             shipmentInformation: {
- 
+
                 carrierInformation: {
+
                     routingQualifier: records[0].TD501_RoutingQual,
+
                     IdQualifier: records[0].TD502_IDQual,
+
                     carrierId: records[0].TD503_CarrierID,
+
                     transportationMethodCode: records[0].TD504_TransMethod
+
                 },
- 
+
                 measurementRef: records[0].MEA01_MeasurementRef,
+
                 weightQualifier: records[0].MEA02_WeightQualifier,
+
                 weight: records[0].MEA03_Weight,
+
                 unitOfMeasure: records[0].MEA04_UnitOfMeasure,
- 
+
                 trackingQual: records[0].REF01_TrackingQual,
-                trackingNo: records[0].REF02_TrackingNo,
- 
+
+                trackingNo: records[0]."REF02_TrackingNo",
+
                 bolQual: records[0].REF01_BOLQual,
+
                 billOfLadingNumber: records[0].REF02_BillOfLadingNo,
- 
+
                 shipmentTerms: records[0].FOB01_ShipmentTerms,
- 
+
+                transportQualifier: records[0].FOB02_TransportQual,
+
+                fobReferenceQual: records[0].REF01_FOBQual,
+
+                fobReference: records[0].REF02_FOBReference,
+
+                fobCode: records[0].REF03_FOBCode,
+
                 partyInformation: [
+
                     {
+
                         partyCode: records[0].N101_SF_Qual,
+
                         name: records[0].N102_SF_Name,
+
                         codeQualifier: records[0].N103_SF_IDQual,
+
                         identificationCode: records[0].N104_SF_ID,
+
                         addressLine1: records[0].N301_SF_Addr,
+
                         city: records[0].N401_SF_City,
+
                         state: records[0].N402_SF_State,
+
                         zipCode: records[0].N403_SF_Zip
+
                     },
+
                     {
+
                         partyCode: records[0].N101_ST_Qual,
+
                         name: records[0].N102_ST_Name,
+
                         codeQualifier: records[0].N103_ST_IDQual,
+
                         identificationCode: records[0].N104_ST_ID,
+
                         addressLine1: records[0].N301_ST_Addr,
+
                         city: records[0].N401_ST_City,
+
                         state: records[0].N402_ST_State,
+
                         zipCode: records[0].N403_ST_Zip
+
                     },
+
                     {
+
                         partyCode: records[0].N101_BY_Qual,
+
                         name: records[0].N102_BY_Name,
+
                         codeQualifier: records[0].N103_BY_IDQual,
+
                         identificationCode: records[0].N104_BY_ID,
+
                         addressLine1: records[0].N301_BY_Addr,
+
                         city: records[0].N401_BY_City,
+
                         state: records[0].N402_BY_State,
+
                         zipCode: records[0].N403_BY_Zip
+
                     },
+
                     {
+
                         partyCode: records[0].N101_VN_Qual,
+
                         name: records[0].N102_VN_Name,
+
                         codeQualifier: records[0].N103_VN_IDQual,
+
                         identificationCode: records[0].N104_VN_ID,
+
                         addressLine1: records[0].N301_VN_Addr,
+
                         city: records[0].N401_VN_City,
+
                         state: records[0].N402_VN_State,
+
                         zipCode: records[0].N403_VN_Zip
+
                     }
+
                 ],
- 
+
                 orderInformation: {
+
                     poNumber: records[0].PRF01_CustPO,
+
                     sourceOrderNumber: records[0].order_no,
- 
+
+                    purchaseOrderDate: records[0].PRF04_PurchaseOrderDate,
+
+                    currency: {
+
+                        entityIdCode: records[0].CUR01_EntityIdCode,
+
+                        currencyCode: records[0].CUR02_CurrencyCode
+
+                    },
+
                     lineItems: records map ((item) -> {
+							
+						lineId_padded: item."PO1_01_LineID_Padded",					
+						
+						line_seq_no: (item."line_seq_no" *10) as String,
+						
                         buyersPartNumber: item.LIN03_BuyerPart,
+
                         vendorsItemNumber: item.LIN05_VendPart,
+
+                        upcQualifier: item.LIN06_UPCQual,
+						
+						
                         upc: item.LIN07_UPC,
+
+                        manufacturerPartQualifier: item.LIN08_MfrPartQual,
+
+                        manufacturerPartNumber: item.LIN09_MfrPart,
+
+                        batchLotQualifier: item.LIN10_BatchLotQual,
+
+                        batchLot: item.LIN11_BatchLot,
+
                         shippedQuantity: item.SN102_QtyShipped as Number,
- 
+
                         uom: item.SN103_UOM,
+
+                        subLineId: item.SLN01_SubLineID,
+
+                        subLineRelationship: item.SLN03_SubLineRelationship,
+
+                        subLineUnitPrice: item.SLN06_SubLineUnitPrice,
+
                         descriptionType: item.PID01_ItemDescType,
+
                         productDescription: item.PID05_ProductDescription,
- 
+
                         packListNo: item.REF02_PackListNo,
+
                         barCodedSerialNo: item.REF02_BarCodedSerialNo
+
                     })
+
                 }
+
             }
+
         }
+
     }
+
 })]]></ee:set-payload>
 			</ee:message>
 		</ee:transform>

@@ -1,7 +1,24 @@
 %dw 2.0
 output application/xml
+
 var order = payload.Transactions[0].DataElements[0].Order
 
+// Accept an array, a single object, or null, and always return an array
+fun toArray(v) = v match {
+    case is Array -> v
+    case is Null -> []
+    else -> [v]
+}
+
+// Write a note's fields, skipping any that are not present
+fun noteFields(n) = {
+    (Topic: n.Topic) if (n.Topic != null),
+    (Note: n.Note) if (n.Note != null),
+    (NotepadClassId: n.NotepadClassId) if (n.NotepadClassId != null),
+    (Mandatory: n.Mandatory) if (n.Mandatory != null)
+}
+
+var orderNotes = toArray(order.Notes.OrderNote)
 ---
 Order @(
     "xmlns:xsi": "http://www.w3.org/2001/XMLSchema-instance",
@@ -17,26 +34,18 @@ Order @(
     Quote: order.Quote,
     Approved: order.Approved,
 
-    Notes: {
-        OrderNote: {
-            Topic: order.Notes.OrderNote.Topic,
-            Note: order.Notes.OrderNote.Note,
-            NotepadClassId: order.Notes.OrderNote.NotepadClassId,
-            Mandatory: order.Notes.OrderNote.Mandatory
-        }
-    },
+    (Notes: {
+        (orderNotes map (n) -> OrderNote: noteFields(n))
+    }) if (!isEmpty(orderNotes)),
 
     Lines: {
-        (order.Lines.OrderLine map (line) ->
+        (toArray(order.Lines.OrderLine) map (line) -> do {
+            var lineNotes = toArray(line.Notes.OrderLineNote)
+            ---
             OrderLine: {
-                Notes: {
-                    OrderLineNote: {
-                        Topic: line.Notes.OrderLineNote.Topic,
-                        Note: line.Notes.OrderLineNote.Note,
-                        NotepadClassId: line.Notes.OrderLineNote.NotepadClassId,
-                        Mandatory: line.Notes.OrderLineNote.Mandatory
-                    }
-                },
+                (Notes: {
+                    (lineNotes map (n) -> OrderLineNote: noteFields(n))
+                }) if (!isEmpty(lineNotes)),
 
                 LineNo: line.LineNo,
                 ItemId: line.ItemId,
@@ -49,6 +58,6 @@ Order @(
                 ExtendedPrice: line.ExtendedPrice,
                 SourceLocId: line.SourceLocId
             }
-        )
+        })
     }
 }

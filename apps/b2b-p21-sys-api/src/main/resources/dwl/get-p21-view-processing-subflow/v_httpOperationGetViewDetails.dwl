@@ -22,11 +22,8 @@ var salesOrderValidationConfig =
 	filter: "(" ++ ((businesskey map ("po_no eq '" ++ $ ++ "'")) joinBy " or ") ++ ") and company_id eq '" ++ companyId ++ "'" ++ " and customer_id eq " ++ customerId
 }
     else if ( validationMode == "customerPart" ) {
-	view: if ( companyId == "KFT" ) "fcg_edi_Item_Validation_vw"
-          else "fcg_customer_part_number_vw",
-	filter: if ( companyId == "KFT" ) "company_id eq '" ++ companyId ++ "' and (" ++ (((businesskey flatMap ((item) -> (item splitBy "|" filter ($ != "")))) map ("incoming_part_number eq '" ++ $ ++ "'")) joinBy " or ") ++ ")"
-        	else
-        		"company_id eq '" ++ companyId ++ "' and (" ++
+	view: "fcg_customer_part_number_vw",
+	filter: "company_id eq '" ++ companyId ++ "' and (" ++
 (businesskey flatMap ((item) -> ["their_item_id eq '" ++ item ++ "'",
         "our_item_id eq '" ++ item ++ "'"]) joinBy " or ") ++
 ")"

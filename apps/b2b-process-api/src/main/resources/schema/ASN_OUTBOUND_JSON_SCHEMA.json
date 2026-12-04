@@ -64,9 +64,6 @@
                 "carrierInformation": {
                   "type": "object",
                   "properties": {
-                    "routingQualifier": {
-                      "type": "string"
-                    },
                     "IdQualifier": {
                       "type": "string"
                     },
@@ -123,10 +120,10 @@
                         "minLength": 1
                       },
                       "codeQualifier": {
-                        "type": "string"
+                        "type": ["string", "number", "null"]
                       },
                       "identificationCode": {
-                        "type": ["string", "number"]
+                        "type": ["string", "number", "null"]
                       },
                       "addressLine1": {
                         "type": "string"
