@@ -36,12 +36,23 @@ var customerItemId = vars.customerItemValidationResponse
 				ArrayOfItemPriceInfo: {
 					ItemPriceInfo: inputPayload.b2bMessage.detail.itemDetails map (item) -> do {
 						var itemLookup =
-                (customerItemId filter ((x) -> x.their_item_id == item.buyersPartNumber))[0]
+        if (customerItemId[0].company_id == "MTX")
+            (
+                customerItemId filter (
+                    $.their_item_id == item.vendorPartNumber
+                )
+            )[0]
+        else
+            (
+                customerItemId filter (
+                    $.their_item_id == item.buyersPartNumber
+                )
+            )[0]
 						---
 						{
 							ItemId: itemLookup.our_item_id default "",
 							SourceLocId:  vars.ediXrefResponse.preferred_location_id[0],
-							CustomerPartNo: item.buyersPartNumber,
+							CustomerPartNo: item.buyersPartNumber default item.vendorPartNumber,
 							UnitQuantity: item.quantityOrdered,
 							UnitSize: 1,
 							UOM: item.unitOfMeasurementCode
