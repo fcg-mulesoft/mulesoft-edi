@@ -97,7 +97,7 @@ var salesPricingMap = getSalesPricingMap(flatten(vars.salesPricing.ArrayOfItemPr
 var ediItems = payload[0].b2bMessage.detail.itemDetails default []
 
 var lineComparisons = ediItems map ((poItem) -> do {
-    var ediItemId = poItem.buyersPartNumber default ""
+    var ediItemId = poItem.buyersPartNumber default poItem.vendorPartNumber
     var ediUom = upper(poItem.unitOfMeasurementCode default "")
     var ediQty = (poItem.quantityOrdered default 0) as Number
     var ediUnitPrice = (poItem.unitPrice default 0) as Number
