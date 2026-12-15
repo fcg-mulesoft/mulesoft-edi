@@ -51,6 +51,7 @@ grouped pluck ((lines, invNo) -> {
 	order_date: lines[0].order_date,
 	order_price_code: lines[0].order_price_code,
 	total_line_count: sizeOf(lines),
+	comment: lines[0].supplier_note default "",
 	// all line items for this invoice, distinct and ordered
 	lines: (lines distinctBy ((l) -> l.line_no)) orderBy ((l) -> l.line_no) map (l,index) -> {
 		line_no: l.line_seq_no,
