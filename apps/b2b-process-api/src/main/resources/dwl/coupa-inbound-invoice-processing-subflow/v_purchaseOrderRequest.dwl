@@ -1,5 +1,5 @@
 %dw 2.0
-import trim from dw::core::Strings
+//import trim from dw::core::Strings
 output application/xml skipNullOn = "everywhere"
 var incomingPartNumbers =
     (vars.partsPriceResponse.value.incoming_part_number default []) map (v) -> lower(trim((v default "") as String)) filter ($ != "")
@@ -87,33 +87,56 @@ var headerNoteText =
 		Quote: "N",
 		Approved: "false",
 		Notes: if ( sizeOf(unmatchedLines) > 0 ) {
-			OrderNote: {
+			OrderNote: [{
 				Topic: "EDI_HEADER",
 				Note: headerNoteText,
 				NotepadClassId: "ITEMS",
 				Mandatory: "false"
 			},
-			OrderNote: {
+
+        {
 				Topic: "Shared_Secret",
 				Note: vars.initialPayload.Order.SharedCredential,
 				NotepadClassId: "ITEMS",
 				Mandatory: "false"
-			}
+			},
+
+        ({
+				Topic: "Note",
+				Note: vars.initialPayload.Order.HeaderComments,
+				//NotepadClassId: "ITEMS",
+				Mandatory: "false"
+			}) if (!isEmpty(trim(
+
+                (vars.initialPayload.Order.HeaderComments default "") as String
+
+            )))]
 		}
-      else
-        {
-			OrderNote: {
+
+else {
+			OrderNote: [{
 				Topic: vars.initialPayload.Order.Notes.OrderNote.Topic,
 				Note: vars.initialPayload.Order.Notes.OrderNote.Note,
 				NotepadClassId: vars.initialPayload.Order.Notes.OrderNote.NotepadClassId,
 				Mandatory: "false"
 			},
-			OrderNote: {
+
+        {
 				Topic: "Shared_Secret",
 				Note: vars.initialPayload.Order.SharedCredential,
-				// NotepadClassId: vars.initialPayload.Order.Notes.OrderNote.NotepadClassId,
 				Mandatory: "false"
-			}
+			},
+
+        ({
+				Topic: "Note",
+				Note: vars.initialPayload.Order.HeaderComments,
+				//NotepadClassId: "ITEMS",
+				Mandatory: "false"
+			}) if (!isEmpty(trim(
+
+                (vars.initialPayload.Order.HeaderComments default "") as String
+
+            )))]
 		},
 		Lines: if ( sizeOf(validLinesArr) > 0 ) {
 			OrderLine: validLinesArr map (line) ->
