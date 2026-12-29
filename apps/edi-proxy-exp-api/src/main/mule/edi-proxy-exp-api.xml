@@ -20,7 +20,7 @@ output application/xml
 ---
 {
     cXML: {
-        "@payloadID": vars.payloadId,
+        "@payloadID": vars.payloadId.payloadID,
         "@timestamp": now() as String {format: "yyyy-MM-dd'T'HH:mm:ssXXX"},
         Response: {
             Status: {
@@ -38,7 +38,7 @@ output application/java
 200]]></ee:set-variable>
 			</ee:variables>
 		</ee:transform>
-		<logger level="INFO" doc:name="Info Log: Flow End" doc:id="bbbf5395-7c81-46d1-8c19-39e6bc6de319" message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;    timestamp: now(),&#10;    level: "INFO",&#10;    event: "FLOW_COMPLETED",&#10;    flowName: flow.name,&#10;    correlationId: correlationId,&#10;    message: "Flow execution completed successfully: " ++ flow.name,&#10;    processingStatus: "SUCCESS",&#10;    payloadId: vars.payloadId&#10;}]'/>
+		<logger level="INFO" doc:name="Info Log: Flow End" doc:id="bbbf5395-7c81-46d1-8c19-39e6bc6de319" message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;    timestamp: now(),&#10;    level: "INFO",&#10;    event: "FLOW_COMPLETED",&#10;    flowName: flow.name,&#10;    correlationId: correlationId,&#10;    message: "Flow execution completed successfully: " ++ flow.name,&#10;    processingStatus: "SUCCESS",&#10;    payloadId: vars.payloadId.payloadID&#10;}]'/>
 		<error-handler >
 			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="fc9c1d02-4e79-4605-8eac-97fdf1eb64c0" >
 				<logger level="ERROR" doc:name="Error Log" doc:id="53b1f04b-c67e-4f4f-86e2-cdf5d9ba439c" message='#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;    timestamp: now(),&#10;    level: "ERROR",&#10;    event: "FLOW_FAILED",&#10;    flowName: flow.name,&#10;    correlationId: correlationId,&#10;    message: "Flow execution failed: " ++ flow.name,&#10;    errorDescription: error.description default "Internal Server Error",&#10;    processingStatus: "FAILED",&#10;    payloadId: vars.payloadId&#10;}]' />
@@ -49,7 +49,7 @@ output application/xml
 ---
 {
     cXML: {
-        "@payloadID": vars.payloadId default "",
+        "@payloadID": vars.payloadId.payloadID default "",
         "@timestamp": now() as String {format: "yyyy-MM-dd'T'HH:mm:ssXXX"},
         Response: {
             Status: {
