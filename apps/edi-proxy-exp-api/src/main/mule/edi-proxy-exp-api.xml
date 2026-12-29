@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="edi-proxy-exp-apiFlow" doc:id="240039c9-71f9-4d8b-9ee1-a0ddd5f95119" >
+		<http:listener doc:name="Listener" doc:id="946a7f40-5413-46d3-98ef-0eedb1039651" config-ref="edi-proxy-exp-api-http-listener-config" path="/api/transaction">
+			<http:response statusCode='#[vars.httpStatus default 200]' />
+			<http:error-response statusCode="#[vars.httpStatus default 500]" />
+		</http:listener>
+		<set-variable value="#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;    payloadID: payload.cXML.@payloadID&#10;}]" doc:name="Set Vars: payloadId" doc:id="9dafd74e-482c-4934-b114-1e5b461d8754" variableName="payloadId"/>
+		<flow-ref doc:name="Flow Reference: common-http-request-pf" doc:id="cfb3aa86-6d5b-48ae-aa81-a09bc10bdeff" name="common-http-request-pf"/>
+		<ee:transform doc:name="Transform Response Payload &amp; Vars: httpStatus" doc:id="1623ebc6-fa62-4d04-995e-cc6cf7e385ac" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/xml
+---
+{
+    cXML: {
+        "@payloadID": vars.payloadId,
+        "@timestamp": now() as String {format: "yyyy-MM-dd'T'HH:mm:ssXXX"},
+        Response: {
+            Status: {
+                "@code":  "200",
+                "@text": "OK"
+            }
+        }
+    }
+}]]></ee:set-payload>
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="httpStatus" ><![CDATA[%dw 2.0
+output application/java
+---
+200]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<error-handler >
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="fc9c1d02-4e79-4605-8eac-97fdf1eb64c0" >
+				<ee:transform doc:name="Transform Response Payload &amp; Vars: httpStatus" doc:id="03d021ce-139e-4aa4-951f-4cecc387eb49" >
+					<ee:message >
+						<ee:set-payload ><![CDATA[%dw 2.0
+output application/xml
+---
+{
+    cXML: {
+        "@payloadID": vars.payloadId default "",
+        "@timestamp": now() as String {format: "yyyy-MM-dd'T'HH:mm:ssXXX"},
+        Response: {
+            Status: {
+                "@code": "500",
+                "@text": "Internal Server Error"
+            }
+        }
+    }
+}]]></ee:set-payload>
+					</ee:message>
+					<ee:variables >
+						<ee:set-variable variableName="httpStatus" ><![CDATA[%dw 2.0
+output application/java
+---
+500]]></ee:set-variable>
+					</ee:variables>
+				</ee:transform>
+			</on-error-propagate>
+		</error-handler>
+	</flow>
+</mule>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mule xmlns:validation="http://www.mulesoft.org/schema/mule/validation"
+      xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+      xmlns="http://www.mulesoft.org/schema/mule/core"
+      xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+      xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
+        http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+        http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+        http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/validation http://www.mulesoft.org/schema/mule/validation/current/mule-validation.xsd">
+	<sub-flow name="common-http-request-pf" doc:id="060ac4b6-7846-4118-a068-c6b04fc8aa7b" >
+		<logger level="INFO" doc:name="Log Info: Start" doc:id="ecd09173-0c61-4dfe-96cb-7de8706bc27b" message="#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	timestamp: now(),&#10;	level: 'INFO',&#10;	event: 'HTTP_REQUEST_STARTED',&#10;	flowName: flow.name,&#10;	correlationId: correlationId,&#10;	message: &quot;Start: &quot; ++ (flow.name)&#10;}]" />
+		<http:request doc:name="Transaction API Request" doc:id="800bbcde-7bab-48aa-bcb4-46bad8c55bfd" sendCorrelationId="ALWAYS" responseTimeout="60000" url="#[Mule::p('apm.url')]" method="POST">
+			<http:headers><![CDATA[#[output application/java
+---
+{
+	"Content-Type" : "application/xml"
+}]]]></http:headers>
+		</http:request>
+		<logger level="INFO" doc:name="Log Info: End" doc:id="098923a7-4615-42c8-855c-76f5ea49321b" message="#[%dw 2.0&#10;output application/json&#10;---&#10;{&#10;	timestamp: now(),&#10;	level: 'INFO',&#10;	event: 'HTTP_REQUEST_ENDED',&#10;	flowName: flow.name,&#10;	correlationId: correlationId,&#10;	message: &quot;End: &quot; ++ (flow.name)&#10;}]" />
+	</sub-flow>
+</mule>

@@ -1,0 +1,12 @@
+# Http Config
+http:
+  port: "8081"
+  listener:
+    host: "0.0.0.0"
+    protocol: "HTTP"
+  request:
+    protocol: "HTTP"
+    port: "443"
+    responseTimeout: "30000"
+    connectionIdleTimeout: "30000"
+
