@@ -1,0 +1,9 @@
+# Dev configuration
+
+# API Config  
+api:
+  id: ""
+
+# APM Request Config:
+apm:
+  url: "https://b2b-inbound-http-d975-zrx5fd.y7366p.usa-e1.cloudhub.io:443/api/test/XML-cxml-orderrequest"
