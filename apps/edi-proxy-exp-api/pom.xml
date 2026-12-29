@@ -48,12 +48,6 @@
 						</properties>
 					</cloudHubDeployment>
 					<classifier>mule-application</classifier>
-					<sharedLibraries>
-						<sharedLibrary>
-							<groupId>com.microsoft.sqlserver</groupId>
-							<artifactId>mssql-jdbc</artifactId>
-						</sharedLibrary>
-					</sharedLibraries>
 				</configuration>
 				<version>4.10.1</version>
 			</plugin>
